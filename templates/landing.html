@@ -6,60 +6,120 @@
 
 <section class="hero">
     <div class="hero-inner">
-        <div class="hero-badge">Personal Finance Tracker</div>
+        <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            Free to use · No credit card needed
+        </div>
         <h1 class="hero-title">
-            Know where your<br>
-            <em>money goes</em>
+            <span class="hero-title-part">Track every rupee.</span>
+            <span class="hero-title-part hero-title-part-green">Know where it goes.</span>
         </h1>
         <p class="hero-subtitle">
-            Log expenses, understand your spending patterns,
-            and take control of your financial life —
-            one transaction at a time.
+            Spendly helps you log expenses, spot patterns, and stay on budget —
+            without the spreadsheet headache.
         </p>
         <div class="hero-actions">
-            <a href="{{ url_for('register') }}" class="btn-primary">Start tracking free</a>
-            <a href="{{ url_for('login') }}" class="btn-ghost">Sign in</a>
+            <a href="{{ url_for('register') }}" class="btn-hero">Create free account</a>
+            <button type="button" class="btn-hero" id="openModal">See how it works</button>
         </div>
-    </div>
-    <div class="hero-visual">
-        <div class="mock-card">
-            <div class="mock-card-header">
-                <span class="mock-label">March 2026</span>
-                <span class="mock-total">₹12,450</span>
-            </div>
-            <div class="mock-bars">
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Bills</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar" style="width: 72%"></div>
-                    </div>
-                    <span class="mock-amt">₹4,500</span>
+        <div class="hero-dashboard">
+            <div class="dashboard">
+                <div class="dashboard-controls">
+                    <span class="dashboard-dot dashboard-dot-red"></span>
+                    <span class="dashboard-dot dashboard-dot-yellow"></span>
+                    <span class="dashboard-dot dashboard-dot-green"></span>
                 </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Food</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-2" style="width: 52%"></div>
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="card-label">This month</div>
+                        <div class="card-amount">₹18,240</div>
+                        <div class="card-support card-support-red">+12% vs last</div>
                     </div>
-                    <span class="mock-amt">₹3,200</span>
+                    <div class="summary-card">
+                        <div class="card-label">Budget left</div>
+                        <div class="card-amount">₹6,760</div>
+                        <div class="card-support card-support-green">43% remaining</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Transactions</div>
+                        <div class="card-amount">34</div>
+                        <div class="card-support card-support-gray">this month</div>
+                    </div>
                 </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Health</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-3" style="width: 33%"></div>
+                <div class="progress-container">
+                    <div class="progress-row">
+                        <span class="progress-label">Food</span>
+                        <div class="progress-track">
+                            <div class="progress-bar progress-bar-food" style="width: 72%"></div>
+                        </div>
                     </div>
-                    <span class="mock-amt">₹2,050</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Transport</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-4" style="width: 28%"></div>
+                    <div class="progress-row">
+                        <span class="progress-label">Travel</span>
+                        <div class="progress-track">
+                            <div class="progress-bar progress-bar-travel" style="width: 50%"></div>
+                        </div>
                     </div>
-                    <span class="mock-amt">₹1,800</span>
+                    <div class="progress-row">
+                        <span class="progress-label">Bills</span>
+                        <div class="progress-track">
+                            <div class="progress-bar progress-bar-bills" style="width: 38%"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<div class="modal-overlay" id="videoModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="See how it works">
+    <div class="modal-container">
+        <button type="button" class="modal-close" id="closeModal" aria-label="Close">×</button>
+        <div class="modal-body">
+            <iframe id="videoIframe" width="800" height="450" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+(function () {
+    var openModal = document.getElementById('openModal');
+    var closeModal = document.getElementById('closeModal');
+    var modal = document.getElementById('videoModal');
+    var iframe = document.getElementById('videoIframe');
+    var VIDEO_SRC = 'https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1';
+
+    if (!openModal || !modal || !iframe) return;
+
+    function openVideoModal() {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        iframe.src = VIDEO_SRC;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeVideoModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        iframe.src = '';
+        document.body.style.overflow = '';
+    }
+
+    openModal.addEventListener('click', openVideoModal);
+    closeModal.addEventListener('click', closeVideoModal);
+    modal.addEventListener('click', function (e) {
+        if (!modal.querySelector('.modal-container').contains(e.target)) {
+            closeVideoModal();
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') {
+            closeVideoModal();
+        }
+    });
+})();
+</script>
+{% endblock %}
 
 <section class="features">
     <div class="features-inner">
