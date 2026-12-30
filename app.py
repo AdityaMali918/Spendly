@@ -92,18 +92,6 @@ def profile():
     if session.get("user_id") is None:
         return redirect(url_for("login"))
 
-    user = {
-        "name": "Priya Mehta",
-        "email": "priya.mehta53@gmail.com",
-        "member_since": "October 2026",
-    }
-
-    stats = {
-        "total_spent": 12480.50,
-        "transaction_count": 24,
-        "top_category": "Food",
-    }
-
     CATEGORY_ICONS = {
         "food": '<svg class="cat-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 2 L8 14 M2 8 L14 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
         "transport": '<svg class="cat-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="6" width="10" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="4.5" cy="13" r="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="11.5" cy="13" r="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
@@ -114,27 +102,57 @@ def profile():
         "other": '<svg class="cat-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 5 L8 11 M5 8 L11 8" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>',
     }
 
-    transactions = [
-        {"date": "2026-12-25", "description": "Rent", "category": "Bills", "amount": 1344.37, "icon": CATEGORY_ICONS["bills"]},
-        {"date": "2026-12-16", "description": "Tea and snacks", "category": "Food", "amount": 407.91, "icon": CATEGORY_ICONS["food"]},
-        {"date": "2026-12-14", "description": "Home decor", "category": "Shopping", "amount": 3786.87, "icon": CATEGORY_ICONS["shopping"]},
-        {"date": "2026-11-04", "description": "Lunch with colleagues", "category": "Food", "amount": 603.80, "icon": CATEGORY_ICONS["food"]},
-        {"date": "2026-10-30", "description": "Gift", "category": "Other", "amount": 297.70, "icon": CATEGORY_ICONS["other"]},
-    ]
+    conn = get_db()
+    try:
+        # Fetch user from DB
+        user = conn.execute(
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
+            (session["user_id"],),
+        ).fetchone()
 
-    categories = [
-        {"name": "Food", "amount": 2850.00, "percent": 32, "icon": CATEGORY_ICONS["food"]},
-        {"name": "Shopping", "amount": 3786.87, "percent": 28, "icon": CATEGORY_ICONS["shopping"]},
-        {"name": "Bills", "amount": 2100.00, "percent": 18, "icon": CATEGORY_ICONS["bills"]},
-        {"name": "Transport", "amount": 920.00, "percent": 12, "icon": CATEGORY_ICONS["transport"]},
-        {"name": "Other", "amount": 823.63, "percent": 10, "icon": CATEGORY_ICONS["other"]},
-    ]
+        # Fetch user's expenses from DB
+        expenses = conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses WHERE user_id = ? ORDER BY date DESC",
+            (session["user_id"],),
+        ).fetchall()
+
+        # Compute stats from expenses
+        total_spent = sum(e["amount"] for e in expenses)
+        transaction_count = len(expenses)
+
+        # Find top category
+        category_totals = {}
+        for e in expenses:
+            cat = e["category"]
+            category_totals[cat] = category_totals.get(cat, 0) + e["amount"]
+        top_category = max(category_totals, key=category_totals.get) if category_totals else ""
+
+        # Build categories list with totals and percentages
+        categories = []
+        total = category_totals.get("Food", 0) + category_totals.get("Shopping", 0) + category_totals.get("Bills", 0) + category_totals.get("Transport", 0) + category_totals.get("Other", 0)
+        for cat, total_amt in category_totals.items():
+            categories.append({
+                "name": cat,
+                "amount": total_amt,
+                "percent": int(total_amt / total * 100) if total > 0 else 0,
+                "icon": CATEGORY_ICONS.get(cat.lower(), CATEGORY_ICONS["other"]),
+            })
+
+        # Format member_since from created_at
+        member_since = user["created_at"] if user and user["created_at"] else ""
+
+    finally:
+        conn.close()
 
     return render_template(
         "profile.html",
         user=user,
-        stats=stats,
-        transactions=transactions,
+        stats={
+            "total_spent": total_spent,
+            "transaction_count": transaction_count,
+            "top_category": top_category,
+        },
+        transactions=expenses,
         categories=categories,
     )
 

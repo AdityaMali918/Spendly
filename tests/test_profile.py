@@ -40,8 +40,8 @@ def test_profile_renders_user_details_when_logged_in(client):
     response = client.get("/profile")
     assert response.status_code == 200
     html = response.data.decode("utf-8")
-    assert "Priya Mehta" in html
-    assert "priya.mehta53@gmail.com" in html
+    assert "Demo User" in html
+    assert "demo@spendly.com" in html
 
 
 def test_profile_shows_summary_stats(client):
